@@ -4,6 +4,26 @@
 // Flarum's OverflowingList shows what fits and puts the rest in its "..." menu
 // as ordinary labelled rows. A single wrapper collapsed as one blob.
 
+/*
+ * 🚨 Keep the header (and this plugin's menus inside it) above page content.
+ *
+ * The header is its own stacking context at --zindex-header (1000). Core's
+ * dropdowns are --zindex-dropdown (1030), but a dropdown *inside* the header
+ * is capped by that 1000 context, so anything in the page still at 1030 paints
+ * on top of it. Concourse flattens its homepage sort row (最新回复 / 回帖最多
+ * / 标题… ) into an inline flex row but leaves core's z-index:1030 on it, and
+ * that row covered this plugin's "..." menu (更新日志 / 下载 / GitHub …),
+ * making its links unclickable.
+ *
+ * Lifting the whole header just above the dropdown layer fixes it under any
+ * theme: the header and every menu in it paint above in-page 1030 rows, while
+ * modals (1050) and alerts (1060) still sit above the header, so nothing
+ * regresses.
+ */
+.App .App-header {
+  z-index: calc(var(--zindex-dropdown) + 1) !important;
+}
+
 .Header-controls .HeaderNav-link {
   display: inline-flex;
   align-items: center;
